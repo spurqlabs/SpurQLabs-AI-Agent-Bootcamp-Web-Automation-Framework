@@ -1,0 +1,17 @@
+{
+  "preFooterContainer": "#footc",
+  "preFooterRow": "#fotcont",
+  "aboutUsColumn": "#fotcont > div:has(h4:has-text(\"About Us\"))",
+  "aboutUsHeading": "#fotcont h4:has-text(\"About Us\")",
+  "aboutUsText": "#fotcont > div:has(h4:has-text(\"About Us\")) p",
+  "getInTouchColumn": "#fotcont > div:has(h4:has-text(\"Get in Touch\"))",
+  "getInTouchHeading": "#fotcont h4:has-text(\"Get in Touch\")",
+  "addressText": "#fotcont p:has-text(\"Address:\")",
+  "phoneText": "#fotcont p:has-text(\"Phone:\")",
+  "emailText": "#fotcont p:has-text(\"Email:\")",
+  "brandColumn": "#fotcont > div:has(h4:has-text(\"PRODUCT STORE\"))",
+  "brandHeading": "#fotcont h4:has-text(\"PRODUCT STORE\")",
+  "brandLogo": "#fotcont img",
+  "footerContainer": "footer",
+  "copyrightText": "footer p"
+}

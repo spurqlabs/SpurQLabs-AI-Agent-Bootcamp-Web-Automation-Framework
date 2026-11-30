@@ -33,6 +33,7 @@ trace.zip
 
 # SpurQuality — contains a live credential
 .vscode/mcp.json
+src/config/SpurQualityConfig.json
 
 # Performance run output
 perf_run_YOGE-TC-856/

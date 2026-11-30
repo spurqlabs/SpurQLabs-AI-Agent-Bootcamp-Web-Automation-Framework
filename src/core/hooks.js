@@ -28,6 +28,15 @@ const PERF_COVERAGE = process.env.PERF_COVERAGE
   ? process.env.PERF_COVERAGE.toLowerCase() !== 'false'
   : perfConfig.coverage !== false;
 
+// screenshot.onFailure: true restricts screenshots to the single failure
+// screenshot already captured below in the After hook — the AfterStep hook
+// skips its per-step capture entirely in this mode. Set to false to restore
+// a screenshot attached after every step (useful for a full visual trail,
+// but each one gets base64-embedded into cucumber-report.json, which grows
+// fast — e.g. 136MB for just 11 scenarios/94 steps).
+const screenshotConfig = config.get('screenshot', {}) || {};
+const SCREENSHOT_ON_FAILURE_ONLY = screenshotConfig.onFailure === true;
+
 setDefaultTimeout(config.getStepTimeout());
 console.log(`[Config] Environment: ${config.getEnv()} | baseURL: ${config.getBaseURL()}`);
 
@@ -208,7 +217,8 @@ BeforeStep(async function (step) {
 });
 
 /**
- * AfterStep Hook - Screenshot after every step
+ * AfterStep Hook - Screenshot after every step (unless screenshot.onFailure
+ * restricts capture to the single failure screenshot in the After hook)
  */
 AfterStep(async function (step) {
   const page = this.scenarioContext.getPage();
@@ -218,6 +228,8 @@ AfterStep(async function (step) {
   // the scenario visits is snapshotted at a step boundary while it is still alive.
   // Same page again → the newer snapshot replaces the older (LCP/CLS keep improving).
   if (this._perf) await this._perf.snapshot();
+
+  if (SCREENSHOT_ON_FAILURE_ONLY) return;
 
   const scenarioName = this.scenarioContext.getScenarioName();
   const stepName     = step.pickleStep.text;

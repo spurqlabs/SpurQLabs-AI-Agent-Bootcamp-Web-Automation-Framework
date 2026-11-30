@@ -1,0 +1,48 @@
+{
+  "scenarios": [
+    {
+      "scenarioName": "Automated - DMSM-TC-001: Verify footer renders correctly on the Home page",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-002: Verify footer renders correctly on the Product Detail page",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-003: Verify footer renders correctly on the Cart page",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-004: Verify footer content is identical in text and order across Home, PDP, and Cart pages",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-005: Verify the About Us blurb text matches the exact specified copy",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-006: Verify the Get in Touch column displays address, phone, and email in the correct order",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-007: Verify the copyright footer's layout position follows the pre-footer on every page",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-008: Verify footer content is visible immediately on page load with no loading delay",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-009: Verify footer renders correctly when reached via in-app navigation",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-010: Verify footer content remains unchanged while navigating back and forth between pages",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-011: Verify footer structural formatting is consistent across pages",
+      "testData": {}
+    }
+  ]
+}

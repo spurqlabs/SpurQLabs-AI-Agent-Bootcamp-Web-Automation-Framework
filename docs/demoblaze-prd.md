@@ -1,50 +1,39 @@
 # Product Requirements Document: Demoblaze (PRODUCT STORE)
 
-**Application URL:** https://www.demoblaze.com  
-**Document Type:** Product Requirements Document (PRD) — RAG Ingest Version  
-**Date:** 2026-05-31  
-**Scope:** Full functional specification of all pages, modals, user flows, and data entities
+**Application URL:** https://www.demoblaze.com
+**Document Type:** Product Requirements Document (PRD) — source for Epics, User Stories & Test Case derivation
+**Last Verified:** 2026-11-24 (live exploration via Playwright MCP against production site)
+**Scope:** Full functional specification of all pages, modals, user flows, business rules, and data entities, organized to support Epic/User Story/Test Case authoring.
 
 ---
 
 ## Table of Contents
 
 1. [Product Overview](#1-product-overview)
-2. [Technology Stack & Architecture](#2-technology-stack--architecture)
-3. [User Roles & Authentication Model](#3-user-roles--authentication-model)
-4. [Site Structure & Navigation](#4-site-structure--navigation)
-5. [Page Specifications](#5-page-specifications)
-   - 5.1 [Home Page (index.html)](#51-home-page-indexhtml)
-   - 5.2 [Product Detail Page (prod.html)](#52-product-detail-page-prodhtml)
-   - 5.3 [Cart Page (cart.html)](#53-cart-page-carthtml)
-6. [Modal Specifications](#6-modal-specifications)
-   - 6.1 [Log In Modal](#61-log-in-modal)
-   - 6.2 [Sign Up Modal](#62-sign-up-modal)
-   - 6.3 [Contact (New Message) Modal](#63-contact-new-message-modal)
-   - 6.4 [About Us Modal](#64-about-us-modal)
-   - 6.5 [Place Order Modal](#65-place-order-modal)
-7. [Product Catalog](#7-product-catalog)
-8. [User Flows](#8-user-flows)
-9. [UI Components & Layout](#9-ui-components--layout)
-10. [Data Model](#10-data-model)
-11. [API Behavior (Observed)](#11-api-behavior-observed)
-12. [Known Limitations & Test-Relevant Behaviors](#12-known-limitations--test-relevant-behaviors)
-13. [Glossary](#13-glossary)
+2. [Goals & Success Criteria](#2-goals--success-criteria)
+3. [Target Users / Personas](#3-target-users--personas)
+4. [Scope](#4-scope)
+5. [Assumptions & Constraints](#5-assumptions--constraints)
+6. [Technology Stack & Architecture (Observed)](#6-technology-stack--architecture-observed)
+7. [User Roles & Authentication Model](#7-user-roles--authentication-model)
+8. [Epics & User Stories](#8-epics--user-stories)
+9. [Site Structure & Navigation](#9-site-structure--navigation)
+10. [Page Specifications](#10-page-specifications)
+11. [Modal Specifications](#11-modal-specifications)
+12. [Product Catalog](#12-product-catalog)
+13. [Data Model](#13-data-model)
+14. [Business Rules & Validation Summary](#14-business-rules--validation-summary)
+15. [Known Issues, Risks & Test-Relevant Behaviors](#15-known-issues-risks--test-relevant-behaviors)
+16. [Traceability: Epics → Candidate Test Scenarios](#16-traceability-epics--candidate-test-scenarios)
+17. [Glossary](#17-glossary)
 
 ---
 
 ## 1. Product Overview
 
-**Demoblaze** (branded as "PRODUCT STORE") is a demonstration e-commerce web application built and maintained by BlazeMeter. It is intentionally designed as a test target for web automation frameworks, performance testing tools, and QA training exercises. The store simulates a real-world electronics retail site with product browsing, a shopping cart, user registration/login, and an order-placement flow.
+**Demoblaze** (branded as "PRODUCT STORE") is a publicly hosted demonstration e-commerce web application maintained by BlazeMeter. It simulates a real-world electronics retail site with product browsing, a shopping cart, user registration/login, and an order-placement flow. It is widely used as a stable, intentionally simple test target for UI automation practice (Selenium, Playwright, Cypress) and performance-testing demos.
 
-### 1.1 Purpose
-
-- Serve as a realistic but controlled test target for UI automation (Selenium, Playwright, Cypress, etc.)
-- Provide a full purchase flow (browse → add to cart → place order) for end-to-end automation scenarios
-- Support BlazeMeter performance testing demonstrations
-- Act as a learning platform for QA engineers to practice test automation
-
-### 1.2 Brand Identity
+### 1.1 Brand Identity
 
 | Attribute | Value |
 |-----------|-------|
@@ -58,362 +47,307 @@
 
 ---
 
-## 2. Technology Stack & Architecture
+## 2. Goals & Success Criteria
 
-### 2.1 Frontend
+Since this PRD documents an existing third-party demo application (not a product under active internal development), "goals" are framed as the functional contract the application must continue to satisfy for it to remain fit for its purpose as an automation/training target:
 
-- **Framework:** Vanilla HTML5 / JavaScript (no SPA framework)
-- **CSS Framework:** Bootstrap 4 (navbar, modals, grid, buttons)
-- **JavaScript Libraries:** jQuery (DOM manipulation, AJAX calls)
-- **Carousel:** Bootstrap Carousel component (3 slides on homepage)
-- **Modals:** Bootstrap Modal component
-
-### 2.2 Routing
-
-- **Multi-page application (MPA):** separate `.html` files for each page
-- Pages: `index.html`, `prod.html`, `cart.html`
-- Product routing uses query parameter: `prod.html?idp_=<product_id>`
-- Modals triggered via Bootstrap `data-toggle="modal"` and `data-target` attributes
-
-### 2.3 Backend / API
-
-- RESTful JSON API (endpoints not publicly documented)
-- Cart state is persisted server-side (tied to session/cookie)
-- User accounts stored server-side
-- Product data fetched dynamically via AJAX on page load
-
-### 2.4 State Management
-
-- Cart contents: persisted server-side, loaded asynchronously on `cart.html`
-- Auth state: session-based; on successful login the navbar shows the logged-in username and a "Log out" link replaces "Log in"
-- Category filter: client-side filtering via `byCat()` JavaScript function with category slugs: `phone`, `notebook`, `monitor`
+| Goal | Success Criteria |
+|------|-------------------|
+| Guest users can browse the full catalog without friction | All 15 products are discoverable via Home, category filters, and direct product links |
+| Guest users can complete a purchase without registering | Add-to-cart → Place Order → Purchase flow succeeds with no login required |
+| Returning users can manage an account | Sign up, log in, log out all function and update the navbar state correctly |
+| Core flows are automatable end-to-end | Every state-changing action (add to cart, delete, login, sign up, place order, contact) produces a deterministic, detectable confirmation (alert or DOM change) |
 
 ---
 
-## 3. User Roles & Authentication Model
+## 3. Target Users / Personas
 
-### 3.1 Roles
+| Persona | Description | Primary Goals |
+|---------|-------------|----------------|
+| **Guest Shopper** | Unauthenticated visitor browsing for electronics | Browse by category, view product details, add to cart, check out as guest |
+| **Registered Shopper** | Has created an account | Log in, see personalized "Welcome `<username>`" greeting, shop as logged-in user |
+| **Prospective Customer** | Visitor with a question before buying | Use the Contact form to send a message; read About Us content |
+| **QA / Automation Engineer** | Uses the site as a stable automation practice target | Needs predictable selectors, deterministic alert/dialog behavior, and documented edge cases |
+
+---
+
+## 4. Scope
+
+### 4.1 In Scope
+
+- Home page: hero carousel, category navigation, paginated product grid
+- Product detail page (PDP): product info, image carousel, add-to-cart
+- Shopping cart: view, delete, running total, place order
+- Checkout: Place Order modal, Purchase action, order confirmation
+- Authentication: Sign up, Log in, Log out
+- Contact Us (New Message) modal
+- About Us (video) modal
+- Global footer / pre-footer informational blocks
+
+### 4.2 Out of Scope (not present in the application — confirmed by exploration)
+
+- Product search / search bar
+- Wishlist or "save for later"
+- Product reviews, ratings, or Q&A on the PDP
+- Quantity selector or quantity editing in cart (each "Add to cart" click adds one new line item)
+- Order history / "My Orders" for logged-in users
+- Password reset / "Forgot password"
+- Email verification or OAuth/social login
+- Admin or merchandising interface (catalog is static/pre-seeded)
+- Multi-currency or tax breakdown (price label says "*includes tax" but no breakdown is shown)
+
+---
+
+## 5. Assumptions & Constraints
+
+- The product catalog is static and pre-seeded; no product create/edit/delete capability is exposed to end users.
+- Cart and account data are persisted by the backend (observed as surviving page navigation and reload within the same browser session); the exact persistence mechanism (server session vs. browser storage) was not independently confirmed and should be treated as an implementation detail, not a contractual guarantee.
+- The application is a shared public demo instance — data created by one tester (accounts, cart entries) is not isolated from other concurrent users/testers. Automated tests should use unique, randomized usernames to avoid collisions.
+- The "Date" field shown on the order confirmation did not match the actual current date during verification (see [§15.6](#156-order-confirmation-date-is-unreliable)) — do not hard-assert exact date values in tests.
+
+---
+
+## 6. Technology Stack & Architecture (Observed)
+
+- **Frontend:** Vanilla HTML5/JavaScript, no SPA framework
+- **CSS Framework:** Bootstrap 4 (navbar, grid, buttons, modals)
+- **JS Libraries:** jQuery (DOM manipulation, AJAX), video.js (About Us video player)
+- **Routing:** Multi-page application — `index.html`, `prod.html`, `cart.html`; product detail uses query parameter `prod.html?idp_=<id>`
+- **Modals:** Bootstrap Modal component; all modals (Login, Sign Up, Contact, About Us, Place Order, Purchase confirmation) exist in the DOM simultaneously (`aria-hidden` when inactive) and overlay the current page without a navigation/URL change
+- **Data loading:** Product grid and cart contents are populated asynchronously after initial page load — a short delay is observable between navigation and data appearing (relevant for automation wait strategies)
+- **Feedback mechanism:** Native browser `alert()` dialogs are used extensively for success/error feedback (add to cart, sign up, login errors, validation errors, contact confirmation) — automation must explicitly handle these
+
+---
+
+## 7. User Roles & Authentication Model
+
+### 7.1 Roles
 
 | Role | Description |
 |------|-------------|
-| Guest | Unauthenticated visitor. Can browse products, view product details, add items to cart, and place orders without logging in. |
-| Registered User | Authenticated user. Can log in and out. Post-login, the navbar displays the username. |
+| Guest | Unauthenticated visitor. Can browse, view product details, add to cart, and complete a purchase without logging in. |
+| Registered User | Authenticated user. Can log in/out. Navbar greets them by username after login. |
 
-### 3.2 Authentication
+### 7.2 Authentication Rules (Verified)
 
-- **Registration:** Username + Password (no email required)
-- **Login:** Username + Password; no "forgot password" or OAuth
-- **Session:** Cookie/session-based; persists across page navigation within the session
-- **Logout:** Available via "Log out" nav link (visible only when logged in)
-- **Logged-in State Indicator:** `#nameofuser` nav element displays the authenticated username
-
-### 3.3 Auth-Related Nav Links (State-Dependent)
-
-| Nav Link | Visible When | Action |
-|----------|-------------|--------|
-| Log in | Always (guest or logged in) | Opens Log In modal |
-| Sign up | Always | Opens Sign Up modal |
-| Log out | Always (rendered but hidden via CSS when logged out) | Calls `logOut()` JS function |
-| Username display (`#nameofuser`) | After login | Shows logged-in username |
+| Rule | Verified Behavior |
+|------|--------------------|
+| Registration fields | Username + Password only (no email, no confirm-password) |
+| Registration required-field validation | **Yes** — submitting empty form shows alert "Please fill out Username and Password." |
+| Duplicate username | Blocked — alert "This user already exist." |
+| Successful sign up | Alert "Sign up successful." |
+| Login fields | Username + Password |
+| Login — unknown username | Alert "User does not exist." |
+| Login — wrong password | Alert "Wrong password." |
+| Login — success | Modal closes silently; navbar updates to show "Welcome `<username>`" and "Log out" in place of "Log in"/"Sign up"; no redirect |
+| Logout | "Log out" link reverts navbar to guest state ("Log in"/"Sign up" reappear) |
+| Guest checkout | Fully supported — Place Order/Purchase requires no authentication |
 
 ---
 
-## 4. Site Structure & Navigation
+## 8. Epics & User Stories
 
-### 4.1 Global Navigation Bar
+Each story includes acceptance criteria written to be directly convertible into test cases.
 
-The navigation bar is consistent across all pages and contains:
+### Epic 1 — Product Catalog Browsing
+
+**Goal:** Allow any visitor to discover products via the home page, categories, and pagination.
+
+| ID | User Story |
+|----|------------|
+| E1-US1 | As a guest, I want to see a grid of products on the home page, so that I can browse what's available without creating an account. |
+| E1-US2 | As a guest, I want to filter products by category (Phones, Laptops, Monitors), so that I can narrow down to what I'm interested in. |
+| E1-US3 | As a guest, I want to page through the product list (Previous/Next), so that I can see all products without an overwhelming single page. |
+| E1-US4 | As a guest, I want to see a rotating promotional carousel on the home page, so that I'm aware of featured content. |
+
+**Acceptance Criteria:**
+- AC1: On first load of `index.html`, the product grid displays up to 9 products (unfiltered/default view), each showing image, name, price (`$<amount>`), and a truncated description.
+- AC2: Clicking "Phones" shows exactly the 7 phone products (IDs 1–7); "Laptops" shows exactly 6 laptop products (IDs 8, 9, 11, 12, 13, 15); "Monitors" shows exactly 2 monitor products (IDs 10, 14). Filtering does not reload the page (no full navigation).
+- AC3: On the unfiltered (all-products) view, clicking "Next" reveals the remaining 6 products (page 2 of 15 total); "Next" is unavailable/disabled on the last page; "Previous" is unavailable/disabled on the first page.
+- AC4: Each category view (Phones/Laptops/Monitors) shows all of its products on a single page — no further pagination needed since none exceeds 9 items.
+- AC5: The carousel auto-advances and exposes Previous/Next controls and 3 clickable slide indicators.
+
+---
+
+### Epic 2 — Product Details
+
+**Goal:** Let users view full information for a single product and add it to their cart.
+
+| ID | User Story |
+|----|------------|
+| E2-US1 | As a guest, I want to open a product's detail page, so that I can read its full description and price before buying. |
+| E2-US2 | As a guest, I want to add a product to my cart from its detail page, so that I can purchase it later. |
+
+**Acceptance Criteria:**
+- AC1: Navigating to `prod.html?idp_=<id>` displays the product name (H2), price with "*includes tax" suffix (H3), a "Product description" label, the full description text, and an "Add to cart" action.
+- AC2: Clicking "Add to cart" triggers a native `alert()` with the exact text "Product added"; no login is required.
+- AC3: There is no quantity selector on the PDP — each click of "Add to cart" adds exactly one line item to the cart.
+- AC4: Clicking "Add to cart" multiple times for the same product adds multiple, separate line items (no automatic merge/quantity increment) — see Epic 3, AC3.
+- AC5: Navigating to a product detail page with an invalid/non-existent `idp_` value is a candidate exploratory/negative scenario (behavior not fully characterized during this pass — recommend a dedicated exploration before writing test cases for this case).
+
+---
+
+### Epic 3 — Shopping Cart Management
+
+**Goal:** Let users review, adjust, and total the contents of their cart.
+
+| ID | User Story |
+|----|------------|
+| E3-US1 | As a guest or registered user, I want to view all items I've added to my cart with their prices and a running total, so that I know what I'm about to pay. |
+| E3-US2 | As a guest or registered user, I want to delete an individual item from my cart, so that I can remove something I no longer want. |
+| E3-US3 | As a guest or registered user, I want my cart to proceed to checkout, so that I can complete my purchase. |
+
+**Acceptance Criteria:**
+- AC1: `cart.html` displays a table (`Pic | Title | Price | x`) populated asynchronously; the Total section shows the sum of all line-item prices with no currency symbol prefix.
+- AC2: Each cart row has an independent "Delete" link; clicking it removes only that specific line item (even when two rows are the same product) and recalculates the Total. There is a brief (~1–2s) delay before the updated table renders — tests should wait for the row count/total to stabilize rather than asserting immediately.
+- AC3: Adding the same product twice from its PDP results in **two separate rows** in the cart table with the same title/price, and the Total reflects both (e.g., two $650 items sum to $1300) — there is no quantity column or consolidation.
+- AC4: An empty cart renders the table header with no data rows and a blank/empty Total heading.
+- AC5: The "Place Order" button is present and clickable **even when the cart is empty** — see [§15.1](#151-checkout-is-possible-with-an-empty-cart) for the resulting edge-case behavior.
+
+---
+
+### Epic 4 — Checkout & Order Placement
+
+**Goal:** Let a user convert cart contents into a completed order.
+
+| ID | User Story |
+|----|------------|
+| E4-US1 | As a shopper, I want to enter my order/payment details in a single form, so that I can complete my purchase. |
+| E4-US2 | As a shopper, I want to be told which fields are mandatory if I forget them, so that I can correct my submission. |
+| E4-US3 | As a shopper, I want to receive a clear confirmation after purchase, so that I know the order succeeded and have a reference ID. |
+| E4-US4 | As a shopper, I want my cart cleared after a successful purchase, so that I don't accidentally buy the same items twice. |
+
+**Acceptance Criteria:**
+- AC1: Clicking "Place Order" opens a modal pre-displaying "Total: `<amount>`" (read-only) and six input fields: Name, Country, City, Credit card, Month, Year.
+- AC2: Clicking "Purchase" with **Name and/or Credit card empty** shows the alert "Please fill out Name and Creditcard." and does **not** complete the order. **Country, City, Month, and Year are not required** — Purchase succeeds even when those four fields are left blank.
+- AC3: Clicking "Purchase" with Name and Credit card both populated (regardless of their content — no format/Luhn/date-range validation is applied) completes the order and replaces the modal content with a "Thank you for your purchase!" confirmation showing: Id (generated order ID), Amount, Card Number, Name, and Date.
+- AC4: After clicking "OK" on the confirmation, the user is returned to the home page and the cart is empty on subsequent visits to `cart.html`.
+- AC5: Month/Year/Country/City accept arbitrary free text with no format, range, or type validation (e.g., a non-numeric "Month" value is accepted).
+
+---
+
+### Epic 5 — User Account Management
+
+**Goal:** Let visitors create an account and authenticate.
+
+| ID | User Story |
+|----|------------|
+| E5-US1 | As a visitor, I want to create an account with a username and password, so that I can be recognized on return visits. |
+| E5-US2 | As a visitor, I want to be prevented from registering a username that's already taken, so that accounts stay unique. |
+| E5-US3 | As a registered user, I want to log in with my credentials, so that I can access my account state. |
+| E5-US4 | As a registered user, I want clear error feedback for wrong password or unknown username, so that I understand why login failed. |
+| E5-US5 | As a logged-in user, I want to log out, so that my session ends and the navbar reflects guest state. |
+
+**Acceptance Criteria:**
+- AC1: Sign Up modal has Username and Password fields only; submitting with either blank shows alert "Please fill out Username and Password."
+- AC2: Submitting valid, unique Username/Password shows alert "Sign up successful."
+- AC3: Submitting a Username that already exists shows alert "This user already exist." (note: non-standard grammar is the actual production copy).
+- AC4: Log In modal has Username and Password fields; submitting a username that has never been registered shows "User does not exist."; submitting a registered username with the wrong password shows "Wrong password."
+- AC5: Logging in successfully closes the modal (no page redirect) and updates the navbar to show "Welcome `<username>`" and a "Log out" link in place of "Log in"/"Sign up".
+- AC6: Clicking "Log out" reverts the navbar to the guest state.
+
+---
+
+### Epic 6 — Customer Contact
+
+**Goal:** Let any visitor send a message to the store.
+
+| ID | User Story |
+|----|------------|
+| E6-US1 | As a visitor, I want to send a message with my contact details, so that the store can get back to me. |
+
+**Acceptance Criteria:**
+- AC1: The Contact modal ("New message") has Contact Email, Contact Name, and Message fields.
+- AC2: Clicking "Send message" — **even with all fields left empty** — shows the alert "Thanks for the message!!" (no client- or server-side required-field validation was observed for this form, unlike Sign Up and Purchase).
+- AC3: There is no visible record of sent messages anywhere in the UI (no confirmation screen beyond the alert, no message history).
+
+---
+
+### Epic 7 — Informational / Static Content
+
+**Goal:** Provide brand/trust content without requiring navigation away from the current page.
+
+| ID | User Story |
+|----|------------|
+| E7-US1 | As a visitor, I want to watch an "About Us" video, so that I can learn more about the brand. |
+| E7-US2 | As a visitor, I want to see contact/address info in the footer on every page, so that I can reach the company without hunting for a contact page. |
+
+**Acceptance Criteria:**
+- AC1: Clicking "About us" opens a modal containing an embedded video player (video.js) with a "Play Video" control.
+- AC2: Every page (Home, PDP, Cart) renders an identical pre-footer with three columns: "About Us" blurb, "Get in Touch" (address/phone/email), and the brand name, followed by a one-line copyright footer.
+
+---
+
+## 9. Site Structure & Navigation
+
+### 9.1 Global Navigation Bar (present on every page)
 
 | Element | Type | Target / Behavior |
-|---------|------|-------------------|
-| PRODUCT STORE logo | Link | `index.html` — navigates to homepage |
-| Home | Nav link | `index.html` — shows `(current)` active indicator |
-| Contact | Nav link | Opens Contact / "New message" modal |
+|---------|------|--------------------|
+| PRODUCT STORE logo | Link | `index.html` |
+| Home | Nav link | `index.html`, shows `(current)` indicator |
+| Contact | Nav link | Opens Contact ("New message") modal |
 | About us | Nav link | Opens About Us modal (video player) |
-| Cart | Nav link | `cart.html` — navigates to cart page |
-| Log in | Nav link | Opens Log In modal |
-| Log out | Nav link (hidden when logged out) | Calls `logOut()` |
-| Username | Nav link (hidden when logged out) | Displays current user (`#nameofuser`) |
-| Sign up | Nav link | Opens Sign Up modal |
+| Cart | Nav link | `cart.html` |
+| Log in | Nav link (guest state) | Opens Log In modal |
+| Sign up | Nav link (guest state) | Opens Sign Up modal |
+| Welcome `<username>` / Log out | Nav links (authenticated state, replace Log in/Sign up area) | Display current user / end session |
 
-### 4.2 Footer
+### 9.2 Footer / Pre-Footer
 
-- Single-line copyright: `Copyright © Product Store`
-- No additional links or social media
-
-### 4.3 Pre-Footer (Three-Column Information Block)
-
-Appears at the bottom of every page above the copyright footer:
+Identical on every page:
 
 | Column | Heading | Content |
 |--------|---------|---------|
 | Left | About Us | "We believe performance needs to be validated at every stage of the software development cycle and our open source compatible, massively scalable platform makes that a reality." |
 | Middle | Get in Touch | Address: 2390 El Camino Real / Phone: +440 123456 / Email: demo@blazemeter.com |
-| Right | PRODUCT STORE | Brand logo + name |
+| Right | PRODUCT STORE | Brand name |
+
+Final line: `Copyright © Product Store`
 
 ---
 
-## 5. Page Specifications
+## 10. Page Specifications
 
-### 5.1 Home Page (index.html)
+### 10.1 Home Page (`index.html`)
 
-**URL:** `https://www.demoblaze.com/` or `https://www.demoblaze.com/index.html`
+- **Hero carousel:** 3 auto-advancing slides, Previous/Next buttons, 3 clickable indicators.
+- **Category sidebar:** "CATEGORIES" header (returns to all-products view) + Phones / Laptops / Monitors links; active category gets a visual "active" state.
+- **Product grid:** card per product (image, name as H4 link, price as H5, truncated description); default/unfiltered view paginates 9 then 6 products across two pages.
+- **Pagination:** Previous/Next controls below the grid.
 
-#### 5.1.1 Hero Carousel
+### 10.2 Product Detail Page (`prod.html?idp_=<id>`)
 
-- Bootstrap carousel with 3 slides, auto-advancing
-- Navigation: "Previous" button (left arrow), "Next" button (right arrow)
-- Slide indicators: 3 dot indicators (clickable)
-- Images labeled: "First slide", "Second slide", (third slide unlabeled)
+- Left: image carousel (3 indicators, Previous/Next).
+- Right: Name (H2), Price with tax note (H3), "Product description" label + full text, "Add to cart" action.
+- No reviews/ratings/Q&A section exists on this page.
 
-#### 5.1.2 Category Sidebar
+### 10.3 Cart Page (`cart.html`)
 
-Located in the left column of the main content area:
-
-| Element | ID/Selector | Behavior |
-|---------|-------------|----------|
-| CATEGORIES header | `#itemc` (link) | Navigates to `""` (home) |
-| Phones | `a[onclick="byCat('phone')"]` | Filters product grid to phones |
-| Laptops | `a[onclick="byCat('notebook')"]` | Filters product grid to laptops |
-| Monitors | `a[onclick="byCat('monitor')"]` | Filters product grid to monitors |
-
-- Default state: all products shown (no active category)
-- Active category link receives Bootstrap `active` class
-- Filter is applied by reloading the product grid via AJAX — no page reload
-
-#### 5.1.3 Product Grid
-
-- Responsive Bootstrap grid layout (cards)
-- Each product card contains:
-  - **Product image** (clickable link → `prod.html?idp_=<id>`)
-  - **Product name** (H4, clickable link → `prod.html?idp_=<id>`)
-  - **Price** (H5, formatted as `$<amount>`)
-  - **Short description** (paragraph text)
-- Default view shows 9 products per page
-- Pagination: "Previous" and "Next" buttons below the grid
-
-#### 5.1.4 Pagination
-
-| Button | Behavior |
-|--------|----------|
-| Previous | Loads previous page of products; disabled on first page |
-| Next | Loads next page of products |
+- Products table: `Pic | Title | Price | x` (x = Delete link), populated asynchronously.
+- Total section (H2 "Total" + dynamic amount) and "Place Order" button.
+- Table/]total render empty immediately after navigation, then populate a moment later — automation should wait for content rather than asserting on first paint.
 
 ---
 
-### 5.2 Product Detail Page (prod.html)
+## 11. Modal Specifications
 
-**URL Pattern:** `https://www.demoblaze.com/prod.html?idp_=<product_id>`  
-**Route Parameter:** `idp_` — integer product identifier
+All modals are Bootstrap 4 modals that overlay the current page (no URL/navigation change) and coexist in the DOM (inactive ones are `aria-hidden`).
 
-#### 5.2.1 Layout
-
-- Left column: product image carousel (3 slide indicators, Previous/Next controls)
-- Right column: product information panel
-
-#### 5.2.2 Product Information Panel
-
-| Element | HTML Level | Content |
-|---------|-----------|---------|
-| Product Name | H2 | e.g., "Samsung galaxy s6" |
-| Price | H3 | e.g., "$360 *includes tax" |
-| Description Label | `<strong>` | "Product description" |
-| Description Body | Paragraph | Full product description text |
-| Add to Cart | Link button (`<a>`) | Triggers add-to-cart API call |
-
-#### 5.2.3 Add to Cart Behavior
-
-- Selector: `a.btn.btn-success.btn-lg`
-- On click: sends AJAX request to add product to cart (server-side)
-- On success: browser native `alert()` dialog appears with message: **"Product added"**
-- User must click OK to dismiss the alert
-- No quantity selector — each click adds one unit
-- No duplicate prevention — clicking multiple times adds multiple units
+| Modal | Trigger | Fields | Required-field validation |
+|-------|---------|--------|----------------------------|
+| Log In | "Log in" nav link | Username, Password | Server-side only (wrong user/password → alert) |
+| Sign Up | "Sign up" nav link | Username, Password | **Yes** — "Please fill out Username and Password." |
+| Contact (New message) | "Contact" nav link | Contact Email, Contact Name, Message | **No** — succeeds even empty |
+| About Us | "About us" nav link | — (video player only) | N/A |
+| Place Order | "Place Order" button on Cart | Name, Country, City, Credit card, Month, Year | **Partial** — Name & Credit card required ("Please fill out Name and Creditcard."); Country/City/Month/Year optional |
+| Purchase confirmation | Successful Purchase submit | Read-only: Id, Amount, Card Number, Name, Date | N/A |
 
 ---
 
-### 5.3 Cart Page (cart.html)
+## 12. Product Catalog
 
-**URL:** `https://www.demoblaze.com/cart.html`
-
-#### 5.3.1 Products Table
-
-| Column | Header Label | Content |
-|--------|-------------|---------|
-| 1 | Pic | Product thumbnail image |
-| 2 | Title | Product name (text) |
-| 3 | Price | Numeric price (no $ symbol in table cell) |
-| 4 | x | "Delete" link — removes item from cart |
-
-- Table is populated asynchronously on page load from server-side cart
-- Empty cart: table body is empty, Total shows blank/zero
-- Delete link selector: `a` inside the `x` column cell, `href="#"`
-
-#### 5.3.2 Total Section
-
-- Heading: "Total"
-- Dynamic H3 showing sum of all cart item prices (e.g., `360`)
-- No $ symbol prefix in the total display
-
-#### 5.3.3 Place Order Button
-
-- Selector: `button[id="orderBtn"]` / `button` with text "Place Order"
-- Opens the Place Order modal (see Section 6.5)
-
----
-
-## 6. Modal Specifications
-
-All modals use Bootstrap Modal component, triggered via data attributes. They overlay the current page without navigation.
-
----
-
-### 6.1 Log In Modal
-
-**Trigger:** "Log in" nav link  
-**data-target:** `#logInModal`  
-**Title:** "Log in"
-
-#### Fields
-
-| Label | Element | Type | Required | Notes |
-|-------|---------|------|----------|-------|
-| Username | `textbox` | Text input | Yes | No placeholder text |
-| Password | `textbox` | Password input | Yes | No placeholder text |
-
-#### Actions
-
-| Button | Behavior |
-|--------|----------|
-| Close (header ×) | Dismisses modal, no action |
-| Close (footer) | Dismisses modal, no action |
-| Log in | Submits credentials; on success updates navbar with username; on failure shows alert with error message |
-
-#### Post-Login State
-
-- Navbar: "Log in" and "Sign up" remain visible; "Log out" becomes visible; `#nameofuser` displays username
-- No page redirect — user stays on current page
-
----
-
-### 6.2 Sign Up Modal
-
-**Trigger:** "Sign up" nav link  
-**data-target:** `#signInModal`  
-**Title:** "Sign up"
-
-#### Fields
-
-| Label | Element | Type | Required | Notes |
-|-------|---------|------|----------|-------|
-| Username | `textbox "Username:"` | Text input | Yes | |
-| Password | `textbox "Password:"` | Password input | Yes | |
-
-#### Actions
-
-| Button | Behavior |
-|--------|----------|
-| Close (header ×) | Dismisses modal |
-| Close (footer) | Dismisses modal |
-| Sign up | Submits registration; on success shows alert "Sign up successful."; on duplicate username shows alert with error |
-
-#### Validation
-
-- No client-side validation observed
-- Duplicate username: server returns error message via alert dialog
-- No email field, no password confirmation field, no password strength rules
-
----
-
-### 6.3 Contact (New Message) Modal
-
-**Trigger:** "Contact" nav link  
-**data-target:** `#exampleModal`  
-**Title:** "New message"
-
-#### Fields
-
-| Label | Element | Type | Required | Notes |
-|-------|---------|------|----------|-------|
-| Contact Email | `textbox` | Text input | Unknown | No validation observed |
-| Contact Name | `textbox "Contact Email: Contact Name:"` | Text input | Unknown | Aria label includes prior field label (a11y quirk) |
-| Message | `textbox "Message:"` | Text input (single line) | Unknown | |
-
-#### Actions
-
-| Button | Behavior |
-|--------|----------|
-| Close (header ×) | Dismisses modal |
-| Close (footer) | Dismisses modal |
-| Send message | Submits form; shows alert "Thanks for the message!!" on success |
-
----
-
-### 6.4 About Us Modal
-
-**Trigger:** "About us" nav link  
-**data-target:** `#videoModal`  
-**Title:** "About us"
-
-#### Content
-
-- Embedded video player (region labeled "Video Player")
-- Application element (likely `<video>` or embedded iframe)
-- "Play Video" button to start playback
-
-#### Actions
-
-| Button | Behavior |
-|--------|----------|
-| Close (header ×) | Dismisses modal, stops video |
-| Close (footer) | Dismisses modal, stops video |
-
----
-
-### 6.5 Place Order Modal
-
-**Trigger:** "Place Order" button on `cart.html`  
-**Title:** "Place order"
-
-#### Pre-filled Information
-
-- **Total:** Displays the current cart total (e.g., `Total: 360`) — read-only, shown above form fields
-
-#### Fields
-
-| Label | Element | Type | Required | Notes |
-|-------|---------|------|----------|-------|
-| Name | `textbox` | Text input | Yes | Billing/cardholder name |
-| Country | `textbox "Country:"` | Text input | Yes | |
-| City | `textbox "City:"` | Text input | Yes | |
-| Credit card | `textbox "Credit card:"` | Text input | Yes | No masking, no card type detection |
-| Month | `textbox "Month:"` | Text input | Yes | Free-text, no dropdown |
-| Year | `textbox "Year:"` | Text input | Yes | Free-text, no dropdown |
-
-#### Actions
-
-| Button | Behavior |
-|--------|----------|
-| Close (header ×) | Dismisses modal, cart unchanged |
-| Close (footer) | Dismisses modal, cart unchanged |
-| Purchase | Submits order; on success shows confirmation modal with order ID, amount, card details, date, and a thank-you message; cart is cleared |
-
-#### Post-Purchase Confirmation
-
-On successful purchase, an overlay appears with:
-- "Thank you for your purchase!" message
-- Order ID
-- Amount
-- Card number (partial)
-- Name
-- Date
-- "OK" button which dismisses and redirects to homepage
-
----
-
-## 7. Product Catalog
-
-### 7.1 Phones Category (`byCat('phone')`)
+### 12.1 Phones (7 products)
 
 | ID | Product Name | Price | Key Specs |
 |----|-------------|-------|-----------|
@@ -421,334 +355,173 @@ On successful purchase, an overlay appears with:
 | 2 | Nokia lumia 1520 | $820 | 2.2GHz quad-core Snapdragon 800, 2GB RAM |
 | 3 | Nexus 6 | $650 | 2.7GHz quad-core Snapdragon 805, 3GB RAM |
 | 4 | Samsung galaxy s7 | $800 | 1.6GHz octa-core, 4GB RAM, 32GB storage (expandable to 200GB) |
-| 5 | Iphone 6 32gb | $790 | 1GB RAM, 16GB storage, 8MP rear camera, 1.2MP front camera |
-| 6 | Sony xperia z5 | $320 | Launched Sep 2015, 5.20-inch 1080×1920 display, 424 PPI |
+| 5 | Iphone 6 32gb | $790 | 1GB RAM, 16GB storage, 8MP rear / 1.2MP front camera |
+| 6 | Sony xperia z5 | $320 | 5.20" display, 1080×1920, 424 PPI |
 | 7 | HTC One M9 | $700 | 1.5GHz octa-core Snapdragon 810, 3GB RAM, 32GB (expandable to 128GB) |
 
-### 7.2 Laptops Category (`byCat('notebook')`)
+### 12.2 Laptops (6 products)
 
 | ID | Product Name | Price | Key Specs |
 |----|-------------|-------|-----------|
-| 8 | Sony vaio i5 | $790 | Ultraportable, lighter than MacBook Pro 13-inch |
-| 9 | Sony vaio i7 | $790 | Ultraportable, higher-res display, more storage, Blu-ray drive vs MacBook Pro |
-| 11 | MacBook air | $700 | 1.6GHz dual-core i5 (Turbo Boost to 2.7GHz), 3MB L3 cache; configurable to i7 |
-| 12 | Dell i7 8gb | $700 | i7-6500U 2.5GHz, 8GB DDR4, 1TB HDD, 15.6" FHD touch, Intel HD 520 |
-| 13 | 2017 Dell 15.6 Inch | $700 | i7-7500U 2.7GHz, 8GB DDR4 2400MHz, 1TB, 15.6" FHD IPS touch, 360° hinge |
-| 15 | MacBook Pro | $1100 | 13-inch and 15-inch models with Touch Bar |
+| 8 | Sony vaio i5 | $790 | Ultraportable, lighter than 13" MacBook Pro |
+| 9 | Sony vaio i7 | $790 | Higher-res display, more storage, Blu-ray drive |
+| 11 | MacBook air | $700 | 1.6GHz dual-core i5 (Turbo Boost 2.7GHz), configurable to i7 |
+| 12 | Dell i7 8gb | $700 | i7-6500U 2.5GHz, 8GB DDR4, 1TB HDD, 15.6" FHD touch |
+| 13 | 2017 Dell 15.6 Inch | $700 | i7-7500U 2.7GHz, 8GB DDR4 2400MHz, 1TB, 360° hinge |
+| 15 | MacBook Pro | $1100 | 13"/15" models with Touch Bar |
 
-### 7.3 Monitors Category (`byCat('monitor')`)
+### 12.3 Monitors (2 products)
 
 | ID | Product Name | Price | Key Specs |
 |----|-------------|-------|-----------|
-| 10 | Apple monitor 24 | $400 | 27-inch glossy LED-backlit IPS LCD, 2560×1440, 178° viewing angle, 375 cd/m², 1000:1 contrast, 12ms response |
-| 14 | ASUS Full HD | $230 | ASUS VS247H-P 23.6-inch Full HD |
+| 10 | Apple monitor 24 | $400 | 27" IPS LCD, 2560×1440, 178° viewing angle, 1000:1 contrast, 12ms response |
+| 14 | ASUS Full HD | $230 | ASUS VS247H-P 23.6" Full HD |
 
-### 7.4 Product ID Gaps
-
-Notable gap: Product ID 10 is a monitor categorized with monitors despite the "Apple monitor 24" label suggesting a display. IDs 1–9 cover phones and laptops; IDs 10–15 cover monitors and additional laptops. No products with IDs observed beyond 15 in the standard catalog.
+**Total catalog size: 15 products.** Note the non-sequential ID scheme: IDs 1–9 = phones + 2 laptops, ID 10 = a monitor, IDs 11–13 = laptops, ID 14 = a monitor, ID 15 = a laptop. No products exist beyond ID 15 in the standard catalog.
 
 ---
 
-## 8. User Flows
+## 13. Data Model
 
-### 8.1 Browse & Purchase Flow (Guest)
-
-```
-1. Land on https://www.demoblaze.com (Home page)
-2. [Optional] Click category (Phones / Laptops / Monitors) to filter
-3. Click on a product card (image or name)
-4. View product detail page
-5. Click "Add to cart"
-6. Dismiss "Product added" alert (OK)
-7. Navigate to Cart (via nav link or direct URL)
-8. Review cart items and total
-9. Click "Place Order"
-10. Fill in: Name, Country, City, Credit card, Month, Year
-11. Click "Purchase"
-12. View confirmation message (Order ID, Amount, Card, Name, Date)
-13. Click "OK" → redirected to Home page
-```
-
-### 8.2 Register & Login Flow
-
-```
-1. Click "Sign up" in navbar
-2. Enter Username and Password
-3. Click "Sign up"
-4. Dismiss success alert
-5. Click "Log in" in navbar
-6. Enter same Username and Password
-7. Click "Log in"
-8. Modal closes → navbar shows username in #nameofuser
-```
-
-### 8.3 Delete from Cart Flow
-
-```
-1. Navigate to cart.html
-2. Locate item row in Products table
-3. Click "Delete" link in the "x" column
-4. Item is removed; Total updates
-```
-
-### 8.4 Contact Flow
-
-```
-1. Click "Contact" in navbar
-2. Fill in: Contact Email, Contact Name, Message
-3. Click "Send message"
-4. Dismiss alert "Thanks for the message!!"
-```
-
-### 8.5 Category Filter Flow
-
-```
-1. On Home page, click "Phones", "Laptops", or "Monitors" in sidebar
-2. Product grid updates (AJAX) showing only products in that category
-3. Click "CATEGORIES" header link to return to all products
-```
-
----
-
-## 9. UI Components & Layout
-
-### 9.1 Page Layout Structure
-
-```
-┌─────────────────────────────────────────────────────┐
-│                  Navigation Bar                      │
-│  [Logo] [Home] [Contact] [About] [Cart] [Login/User] │
-├─────────────────────────────────────────────────────┤
-│              Hero Carousel (Home only)               │
-│  [◄ Prev]  [Slide Image]  [Next ►]                  │
-├──────────────┬──────────────────────────────────────┤
-│  Categories  │        Product Grid                  │
-│  ──────────  │  ┌────┐ ┌────┐ ┌────┐               │
-│  Phones      │  │Card│ │Card│ │Card│               │
-│  Laptops     │  └────┘ └────┘ └────┘               │
-│  Monitors    │        [Prev] [Next]                 │
-├──────────────┴──────────────────────────────────────┤
-│        Pre-footer: About | Contact | Brand          │
-├─────────────────────────────────────────────────────┤
-│              Copyright © Product Store              │
-└─────────────────────────────────────────────────────┘
-```
-
-### 9.2 Product Card Structure
-
-```
-┌──────────────┐
-│   [Image]    │  ← Clickable → prod.html?idp_=<id>
-├──────────────┤
-│ Product Name │  ← H4, clickable link
-│    $Price    │  ← H5
-│ Description  │  ← Paragraph (truncated)
-└──────────────┘
-```
-
-### 9.3 Cart Table Structure
-
-```
-┌─────┬──────────────────┬───────┬────────┐
-│ Pic │       Title      │ Price │   x    │
-├─────┼──────────────────┼───────┼────────┤
-│ img │ Samsung galaxy.. │  360  │ Delete │
-└─────┴──────────────────┴───────┴────────┘
-Total: 360
-[Place Order]
-```
-
-### 9.4 Bootstrap Modal Structure (all modals)
-
-```
-┌─────────────────────────┐
-│ Modal Title          [×]│  ← Header with Close button
-├─────────────────────────┤
-│  Form fields / content  │  ← Body
-├─────────────────────────┤
-│ [Close]     [Action]    │  ← Footer with two buttons
-└─────────────────────────┘
-```
-
----
-
-## 10. Data Model
-
-### 10.1 Product Entity
+### 13.1 Product
 
 | Field | Type | Example | Notes |
 |-------|------|---------|-------|
 | `idp_` | Integer | `1` | URL query parameter; product primary key |
-| `name` | String | `"Samsung galaxy s6"` | Displayed as H4 on cards, H2 on detail page |
+| `name` | String | "Samsung galaxy s6" | H4 on cards, H2 on PDP |
 | `price` | Integer | `360` | USD, no decimals |
-| `description` | String | `"The Samsung Galaxy S6..."` | Short paragraph |
-| `category` | String | `"phone"`, `"notebook"`, `"monitor"` | Used by `byCat()` filter |
-| `image` | URL | (not shown in DOM) | Product image served from API |
+| `description` | String | "The Samsung Galaxy S6 is powered by..." | |
+| `category` | String | phone / notebook / monitor | Drives category filter |
 
-### 10.2 Cart Item Entity
-
-| Field | Type | Example | Notes |
-|-------|------|---------|-------|
-| `product_name` | String | `"Samsung galaxy s6"` | Displayed in Title column |
-| `price` | Integer | `360` | Displayed in Price column (no $) |
-| `image_url` | URL | (img src) | Displayed as thumbnail in Pic column |
-
-### 10.3 Order Entity (Place Order Form)
-
-| Field | Type | Example | Validation |
-|-------|------|---------|------------|
-| `name` | String | `"John Doe"` | None (client-side) |
-| `country` | String | `"USA"` | None |
-| `city` | String | `"New York"` | None |
-| `credit_card` | String | `"1234567890"` | No masking, no format validation |
-| `month` | String | `"12"` | Free text, no range check |
-| `year` | String | `"2026"` | Free text, no range check |
-| `total` | Integer | `360` | Pre-populated from cart; read-only |
-
-### 10.4 User Entity
+### 13.2 Cart Line Item
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `username` | String | Unique; displayed in navbar after login |
-| `password` | String | Stored server-side; no complexity rules observed |
+| `product_name` | String | Title column |
+| `price` | Integer | Price column, no `$` prefix |
+| row identity | — | Each "Add to cart" click creates an independent row, even for the same product |
 
-### 10.5 Contact Message Entity
+### 13.3 Order (Place Order submission)
+
+| Field | Required | Validation |
+|-------|----------|------------|
+| `name` | **Yes** | Non-empty only; no format rule |
+| `country` | No | Free text |
+| `city` | No | Free text |
+| `credit_card` | **Yes** | Non-empty only; no Luhn/format/length check |
+| `month` | No | Free text, no numeric/range check |
+| `year` | No | Free text, no numeric/range check |
+| `total` | N/A | Derived from cart at time of order; read-only |
+
+### 13.4 User Account
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `contact_email` | String | No format validation observed |
-| `contact_name` | String | |
-| `message` | String | Single-line text input |
+| `username` | String | Unique (enforced); shown in navbar after login |
+| `password` | String | No complexity rules observed |
+
+### 13.5 Contact Message
+
+| Field | Required | Notes |
+|-------|----------|-------|
+| `contact_email` | No | No format validation |
+| `contact_name` | No | |
+| `message` | No | |
 
 ---
 
-## 11. API Behavior (Observed)
+## 14. Business Rules & Validation Summary
 
-### 11.1 Add to Cart
-
-- **Trigger:** Click "Add to cart" on product detail page
-- **Result:** Server-side cart updated; `alert("Product added")` shown
-- **Idempotency:** Non-idempotent — repeated clicks add duplicate entries
-- **Auth requirement:** None — works as guest
-
-### 11.2 Delete from Cart
-
-- **Trigger:** Click "Delete" link on cart page
-- **Result:** Item removed from server-side cart; row removed from DOM; total recalculated
-
-### 11.3 Cart Loading
-
-- **Trigger:** Navigation to `cart.html`
-- **Method:** Asynchronous (AJAX); table body populated after page load
-- **Timing:** Brief delay between page render and cart data display
-
-### 11.4 Category Filter
-
-- **Trigger:** Click category link
-- **Method:** AJAX call with category slug parameter
-- **Result:** Product grid replaces its contents with filtered results; no page reload
-
-### 11.5 Login
-
-- **Trigger:** Submit Log In form
-- **Success:** Modal closes; `#nameofuser` shows username; "Log out" appears
-- **Failure:** Browser `alert()` with error message (e.g., "User does not exist.")
-
-### 11.6 Sign Up
-
-- **Trigger:** Submit Sign Up form
-- **Success:** Browser `alert()` — "Sign up successful."
-- **Failure:** Browser `alert()` with error (e.g., "This user already exist.")
-
-### 11.7 Place Order / Purchase
-
-- **Trigger:** Submit Place Order form
-- **Success:** SweetAlert or custom modal shows confirmation with Order ID, amount, card info, name, date
-- **Post-success:** Cart is cleared; user redirected to home page on clicking OK
-
-### 11.8 Send Message
-
-- **Trigger:** Submit Contact form
-- **Success:** Browser `alert()` — "Thanks for the message!!"
+| Rule | Applies To | Verified Behavior |
+|------|-----------|---------------------|
+| Required fields | Sign Up | Username + Password both required |
+| Required fields | Place Order | Only Name + Credit card required; Country/City/Month/Year optional |
+| Required fields | Contact form | None required |
+| Required fields | Login | Both fields needed to attempt auth; failure messages differ by cause (unknown user vs. wrong password) |
+| Uniqueness | Username | Enforced at sign-up; duplicate blocked with explicit message |
+| Quantity model | Cart | No quantity field; repeat "Add to cart" clicks create additional independent rows |
+| Cart clearing | Post-purchase | Cart is emptied immediately after a successful Purchase |
+| Checkout guard | Empty cart | **Not enforced** — Purchase can succeed with 0 items as long as Name & Credit card are filled, producing a $0 order (see §15.1) |
+| Payment validation | Credit card | None — any non-empty string is accepted |
+| Session/auth guard | Checkout | None — guest checkout fully supported |
 
 ---
 
-## 12. Known Limitations & Test-Relevant Behaviors
+## 15. Known Issues, Risks & Test-Relevant Behaviors
 
-### 12.1 No Input Validation
+### 15.1 Checkout is possible with an empty cart
 
-- All form fields (Sign Up, Login, Contact, Place Order) lack client-side validation
-- Empty form submission is possible and produces server-side errors delivered via `alert()`
-- Credit card field accepts any string — no Luhn check, no format mask
+Clicking "Place Order" on an empty cart still opens the modal (Total shows blank), and submitting Name + Credit card completes a **$0 order** with a valid-looking confirmation (Id, "Amount: 0 USD", Card Number, Name, Date). This is a strong candidate for a negative/boundary test case and a potential product defect if a real order should never be placed with zero line items.
 
-### 12.2 Duplicate Cart Items
+### 15.2 Duplicate cart line items, no quantity consolidation
 
-- Adding the same product multiple times creates separate rows in the cart
-- No "already in cart" check or quantity increment
+Adding the same product twice produces two separate table rows rather than a single row with quantity = 2. Any test or report that assumes "distinct product = distinct row" must account for this; conversely, deleting one row of a duplicated product removes only that single unit, not all units of that product (verified — the second unit remained after deleting the first).
 
-### 12.3 Browser Alert Dialogs
+### 15.3 Inconsistent validation coverage across forms
 
-- `alert()` used extensively for feedback (add to cart, sign up, login errors, contact success, purchase errors)
-- Automation frameworks must handle these dialogs explicitly (e.g., `page.on('dialog', ...)` in Playwright)
+Sign Up and Place Order enforce required fields via alert; the Contact form does not. This asymmetry should be called out explicitly in test design (don't assume all forms behave the same way) and is a candidate UX-consistency improvement if this were a live product.
 
-### 12.4 Asynchronous Data Loading
+### 15.4 Heavy reliance on native browser `alert()` dialogs
 
-- Cart page and product grid load data asynchronously — waits/explicit delays required in automation
-- No loading indicators visible; data appears after AJAX calls resolve
+Add to cart, sign up (success/duplicate), login (wrong password/unknown user), place order validation, and contact confirmation all use native `alert()`. Automated tests must register a dialog handler before triggering the action, or the test will hang/time out waiting on the blocked main thread.
 
-### 12.5 Accessibility Quirks
+### 15.5 Asynchronous rendering delay
 
-- Contact modal: "Contact Name" textbox has an aria-label that includes "Contact Email:" prefix (concatenated from adjacent label) — accessibility anti-pattern
-- About Us modal: Accessible dialog role is labeled "Log in" (inherited from prior modal state) — accessibility bug
+Both the home page product grid and the cart table render empty immediately after navigation and populate ~1–2 seconds later via AJAX. Tests should use content-based waits (e.g., wait for a row count or specific text) rather than fixed short timeouts or immediate assertions.
 
-### 12.6 Category Sidebar ID Collision
+### 15.6 Order confirmation "Date" is unreliable
 
-- All three category links share `id="itemc"` — non-unique IDs (HTML spec violation)
-- Must be targeted by `onclick` attribute or text content in automation selectors
+During verification (actual date 2026-11-24), the order confirmation consistently displayed "Date: 24/10/2026" across two separate purchases. This does not match the real calendar date, suggesting the backend's date source is unreliable or environment-specific. Do not assert an exact expected date in automated tests; if asserting on this field, validate format/presence only.
 
-### 12.7 Guest Checkout
+### 15.7 Non-unique category sidebar IDs
 
-- The full purchase flow works without authentication
-- No account association for guest orders
+All three category links (Phones/Laptops/Monitors) were observed sharing structurally similar DOM patterns; category filtering should be targeted by link text or the underlying `onclick`/category slug rather than assuming unique element IDs.
 
-### 12.8 No Product Search
+### 15.8 No product search, wishlist, or order history
 
-- No search bar or search functionality exists anywhere in the application
+Confirmed absent anywhere in the UI — do not design test cases or stories around these capabilities without a corresponding product decision to add them.
 
-### 12.9 No Wishlist / Favorites
+### 15.9 Shared public demo environment
 
-- No ability to save or favorite products outside of cart
-
-### 12.10 Static Catalog
-
-- Product catalog is pre-seeded; no admin interface for adding/removing products
-- Product IDs are non-sequential (gap between 9 and 10, between 13 and 15)
+The catalog is shared across all users of the public demoblaze.com site; created accounts and contact messages are not sandboxed per tester. Automated suites should always generate unique usernames (e.g., timestamp/random suffix) to avoid "This user already exist." collisions between parallel test runs.
 
 ---
 
-## 13. Glossary
+## 16. Traceability: Epics → Candidate Test Scenarios
+
+This section is a starting index for test-case authoring; detailed test cases should be written per story's acceptance criteria.
+
+| Epic | High-value scenarios to cover |
+|------|-------------------------------|
+| E1 — Catalog Browsing | Default grid count/content; each category's exact product set; pagination boundaries (first/last page); carousel navigation |
+| E2 — Product Details | PDP content matches catalog data; add-to-cart alert text and timing; repeated add-to-cart clicks |
+| E3 — Cart Management | Running total correctness with 1/N items and duplicates; delete affecting only the targeted row; empty-cart rendering |
+| E4 — Checkout | Required-field enforcement (Name/Credit card); optional-field omission still succeeds; confirmation content; cart cleared post-purchase; **empty-cart purchase edge case** |
+| E5 — Account Management | Successful sign up; duplicate username rejection; required-field enforcement; login success/wrong password/unknown user; logout reverts navbar |
+| E6 — Contact | Message send with and without fields populated (confirming the no-validation behavior) |
+| E7 — Informational Content | About Us video opens/plays; footer content consistency across all three pages |
+
+---
+
+## 17. Glossary
 
 | Term | Definition |
 |------|-----------|
-| `idp_` | URL query parameter used to identify a product on the product detail page |
-| `byCat()` | JavaScript function on `index.html` that filters the product grid by category slug |
-| Cart | Server-side shopping cart tied to the current browser session |
-| Place Order | The checkout action that opens the order form modal |
-| Purchase | The final submission action within the Place Order modal |
-| SweetAlert | Third-party alert library used for the post-purchase confirmation dialog (as opposed to native `alert()`) |
-| Bootstrap Modal | Bootstrap 4 modal component used for all overlay dialogs (Login, Sign Up, Contact, About Us, Place Order) |
-| Carousel | Bootstrap 4 image slider on the home page hero section |
-| `#tbodyid` | DOM ID of the product grid container on the home page |
-| `#nameofuser` | DOM ID of the nav element that displays the logged-in username |
-| RAG | Retrieval-Augmented Generation — this document is structured for ingestion into a RAG pipeline |
+| `idp_` | URL query parameter identifying a product on the product detail page |
+| PDP | Product Detail Page (`prod.html`) |
+| Cart | The list of products a user has added, shown on `cart.html`, with an independent row per "Add to cart" action |
+| Place Order | The checkout action that opens the order-details form modal |
+| Purchase | The final submission button within the Place Order modal that completes the order |
+| Guest Checkout | Completing a purchase without being logged in |
+| Bootstrap Modal | The Bootstrap 4 overlay component used for Login, Sign Up, Contact, About Us, Place Order, and Purchase confirmation |
 
 ---
 
 *End of Document*
 
 **Document stats:**
-- Pages covered: 3 (index.html, prod.html, cart.html)
-- Modals covered: 5 (Login, Sign Up, Contact, About Us, Place Order)
+- Pages covered: 3 (`index.html`, `prod.html`, `cart.html`)
+- Modals covered: 6 (Login, Sign Up, Contact, About Us, Place Order, Purchase confirmation)
 - Products catalogued: 15 (7 Phones, 6 Laptops, 2 Monitors)
-- User flows documented: 5
-- Known limitations: 10
+- Epics defined: 7 | User stories: 22
+- Known issues / test-relevant behaviors: 9

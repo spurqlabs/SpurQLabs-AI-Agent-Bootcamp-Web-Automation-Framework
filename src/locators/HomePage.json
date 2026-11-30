@@ -1,5 +1,6 @@
 {
   "welcomeUser": "#nameofuser",
+  "cartNavLink": "a.nav-link[href=\"cart.html\"]",
   "contact": "a[data-target=\"#exampleModal\"]",
   "modal_title_new_message": "#exampleModalLabel",
   "modal_header_new_message": "text=New message\n\u00d7",
