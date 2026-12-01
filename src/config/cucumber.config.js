@@ -1,7 +1,7 @@
 module.exports = {
   default: {
-    paths: ['src/features/**/*.feature'],
-    require: ['src/core/**/*.js', 'src/step_definitions/**/*.js'],
+    paths: ['src/features/*.feature'],
+    require: ['src/core/*.js', 'src/step_definitions/*.js'],
     ...(process.env.TAGS && { tags: process.env.TAGS }),
     format: [
       'progress-bar',
