@@ -1,0 +1,93 @@
+{
+  "scenarios": [
+    {
+      "scenarioName": "Automated - DMSM-TC-023: Verify the Contact modal opens with the required fields",
+      "testData": {}
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-024: Verify sending a message with all fields fully populated succeeds",
+      "testData": {
+        "emailInput": "test.user@example.com",
+        "nameInput": "Test User",
+        "messageInput": "Hello, I have a question about an order.",
+        "successMessage": "Thanks for the message!!"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-025: Verify sending a message with all fields left empty still succeeds",
+      "testData": {
+        "successMessage": "Thanks for the message!!"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-026: Verify sending a message with only some fields populated succeeds",
+      "testData": {
+        "emailInput": "test.user@example.com",
+        "successMessage": "Thanks for the message!!"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-027: Verify submission with a very long Message value succeeds",
+      "testData": {
+        "messageInput": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur adipiscing elit. Lorem ipsum dolor sit amet consectetur a",
+        "successMessage": "Thanks for the message!!"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-028: Verify submission with an invalid-format Contact Email value still succeeds",
+      "testData": {
+        "emailInput": "not-an-email",
+        "successMessage": "Thanks for the message!!"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-029: Verify submission with special characters and HTML-like content succeeds safely",
+      "testData": {
+        "messageInput": "<script>alert(1)</script> & special chars: @#$%^&*()",
+        "successMessage": "Thanks for the message!!"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-030: Verify closing the modal without submitting discards entered values",
+      "testData": {
+        "emailInput": "test.user@example.com",
+        "nameInput": "Test User",
+        "messageInput": "Draft message that should be discarded"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-031: Verify reopening the Contact modal starts with empty fields",
+      "testData": {
+        "emailInput": "test.user@example.com",
+        "nameInput": "Test User",
+        "messageInput": "Draft message that should be discarded"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-032: Verify no confirmation screen or message history is shown after sending",
+      "testData": {
+        "emailInput": "test.user@example.com",
+        "nameInput": "Test User",
+        "messageInput": "Hello, I have a question about an order.",
+        "successMessage": "Thanks for the message!!"
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-033: Verify rapid double-clicking Send message does not produce duplicate alerts",
+      "testData": {
+        "emailInput": "test.user@example.com",
+        "nameInput": "Test User",
+        "messageInput": "Hello, I have a question about an order."
+      }
+    },
+    {
+      "scenarioName": "Automated - DMSM-TC-034: Verify submission with whitespace-only values in all fields succeeds",
+      "testData": {
+        "emailInput": "   ",
+        "nameInput": "   ",
+        "messageInput": "   ",
+        "successMessage": "Thanks for the message!!"
+      }
+    }
+  ]
+}

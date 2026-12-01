@@ -1,0 +1,11 @@
+{
+  "contactNavLink": "a[data-target=\"#exampleModal\"]",
+  "contactModal": "#exampleModal",
+  "modalTitle": "#exampleModalLabel",
+  "emailInput": "#recipient-email",
+  "nameInput": "#recipient-name",
+  "messageInput": "#message-text",
+  "closeIconButton": "#exampleModal button.close",
+  "closeFooterButton": "#exampleModal button.btn-secondary",
+  "sendMessageButton": "#exampleModal button.btn-primary"
+}
