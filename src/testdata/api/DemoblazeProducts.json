@@ -1,0 +1,52 @@
+{
+  "scenarios": [
+    {
+      "scenarioName": "Get all products returns the full catalogue",
+      "testData": {
+        "expectedStatusCode": 200,
+        "maxResponseTimeMs": 3000
+      }
+    },
+    {
+      "scenarioName": "Filter products by the phone category",
+      "testData": {
+        "requestBody": { "cat": "phone" },
+        "expectedStatusCode": 200,
+        "expectedCategory": "phone"
+      }
+    },
+    {
+      "scenarioName": "Filter products by the monitor category",
+      "testData": {
+        "requestBody": { "cat": "monitor" },
+        "expectedStatusCode": 200,
+        "expectedCategory": "monitor"
+      }
+    },
+    {
+      "scenarioName": "Filter products by an unknown category returns an empty list",
+      "testData": {
+        "requestBody": { "cat": "nonexistent_category" },
+        "expectedStatusCode": 200
+      }
+    },
+    {
+      "scenarioName": "View a single product returns its details",
+      "testData": {
+        "requestBody": { "id": 1 },
+        "expectedStatusCode": 200,
+        "expectedTitle": "Samsung galaxy s6",
+        "expectedPrice": 360,
+        "expectedCategory": "phone"
+      }
+    },
+    {
+      "scenarioName": "View a product that does not exist returns an error message",
+      "testData": {
+        "requestBody": { "id": 99999 },
+        "expectedStatusCode": 200,
+        "expectedErrorMessage": "Not found."
+      }
+    }
+  ]
+}

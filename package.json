@@ -21,7 +21,12 @@
     "test:smoke:a11y": "node src/config/runner.js --a11y-only --tags @Smoke",
     "test:all:a11y": "node src/config/runner.js --a11y-only",
     "spurquality": "node -e \"require('./src/utils/ReportGenerator').generate()\"",
-    "report": "node src/utils/reporter.js"
+    "report": "node src/utils/reporter.js",
+    "api:test": "cucumber-js --config src/config/api/cucumber.api.config.js",
+    "api:smoke": "cucumber-js --config src/config/api/cucumber.api.config.js --tags @Smoke",
+    "api:regression": "cucumber-js --config src/config/api/cucumber.api.config.js --tags @Regression",
+    "api:negative": "cucumber-js --config src/config/api/cucumber.api.config.js --tags @Negative",
+    "api:report": "node src/utils/api/reporter.js"
   },
   "keywords": [
     "cucumber",
@@ -41,6 +46,7 @@
   },
   "devDependencies": {
     "cucumber-html-reporter": "^7.1.1",
-    "multiple-cucumber-html-reporter": "^3.5.0"
+    "multiple-cucumber-html-reporter": "^3.5.0",
+    "ajv": "^8.20.0"
   }
 }

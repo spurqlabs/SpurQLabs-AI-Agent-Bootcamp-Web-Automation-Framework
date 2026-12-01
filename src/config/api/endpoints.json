@@ -1,0 +1,11 @@
+{
+  "signup":     { "method": "POST", "path": "/signup",     "contentType": "application/json" },
+  "login":      { "method": "POST", "path": "/login",      "contentType": "application/json" },
+  "check":      { "method": "POST", "path": "/check",      "contentType": "application/json" },
+  "entries":    { "method": "GET",  "path": "/entries" },
+  "bycat":      { "method": "POST", "path": "/bycat",      "contentType": "application/json" },
+  "view":       { "method": "POST", "path": "/view",       "contentType": "application/json" },
+  "addtocart":  { "method": "POST", "path": "/addtocart",  "contentType": "application/json" },
+  "viewcart":   { "method": "POST", "path": "/viewcart",   "contentType": "application/json" },
+  "deletecart": { "method": "POST", "path": "/deletecart", "contentType": "application/json" }
+}

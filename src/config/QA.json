@@ -30,5 +30,13 @@
   "wcagStandard": "wcag21aa",
   "a11yEnabled": true,
   "a11yMinImpact": "moderate",
-  "a11yReportDir": "reports/accessibility-reports"
+  "a11yReportDir": "reports/accessibility-reports",
+  "api": {
+    "apps": {
+      "Demoblaze": {
+        "baseURL": "https://api.demoblaze.com",
+        "timeout": 30000
+      }
+    }
+  }
 }
